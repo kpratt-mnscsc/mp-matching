@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Match the Mathematical Practice</title>
+<style>
+  :root {
+    --blue: #003865;
+    --green: #78BE21;
+    --green-shade: #486F14;
+    --orange: #8D3F2B;
+    --gray: #53565A;
+    --light-gray: #D9D9D6;
+    --blue-tint: #E6EBF0;
+    --blue-border: #CCD7E0;
+    --green-tint: #F1F8E7;
+    --gray-tint: #F7F7F6;
+    --white: #FFFFFF;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--white); }
+  body {
+    font-family: 'Brandon Text', 'Brandon Grotesque', Calibri, 'Segoe UI', Lato, Helvetica, Arial, sans-serif;
+    color: var(--gray);
+    font-size: 17px;
+    line-height: 1.6;
+  }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 24px 20px 32px; }
+  .eyebrow {
+    font-size: 13px; font-weight: bold; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--blue); margin: 0 0 8px;
+  }
+  h1 { font-size: 22px; font-weight: bold; color: var(--blue); line-height: 1.3; margin: 0 0 10px; }
+  .intro { margin: 0 0 6px; }
+  .howto { font-size: 15px; margin: 0 0 22px; }
+
+  .layout { display: grid; grid-template-columns: minmax(220px, 320px) 1fr; gap: 24px; align-items: start; }
+  @media (max-width: 600px) { .layout { grid-template-columns: 1fr; } }
+
+  h2 { font-size: 13px; font-weight: bold; letter-spacing: 2px; text-transform: uppercase; color: var(--blue); margin: 0 0 12px; }
+
+  /* Practice bank */
+  .bank-panel { position: sticky; top: 12px; }
+  @media (max-width: 600px) { .bank-panel { position: static; } }
+  .bank {
+    background: var(--gray-tint); border: 2px dashed var(--blue-border);
+    padding: 12px; min-height: 90px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .bank.drop-hover { border-color: var(--blue); background: var(--blue-tint); }
+  .return-btn { width: 100%; margin: 0 0 10px; }
+  .bank-empty { font-size: 15px; text-align: center; margin: 18px 0; }
+
+  .card {
+    display: block; width: 100%; text-align: left; font: inherit; font-size: 15px; line-height: 1.45;
+    background: var(--white); color: var(--gray);
+    border: 1px solid var(--blue-border); border-left: 6px solid var(--blue);
+    padding: 10px 12px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
+  }
+  .card strong { color: var(--blue); }
+  .card:hover { border-color: var(--blue); }
+  .card:focus-visible, .slot:focus-visible, .btn:focus-visible, .bank:focus-visible {
+    outline: 3px solid var(--blue); outline-offset: 2px;
+  }
+  .card[aria-pressed="true"] { background: var(--blue); color: var(--white); border-color: var(--blue); }
+  .card[aria-pressed="true"] strong { color: var(--white); }
+  .card.dragging-source { opacity: 0.4; }
+  .card.locked { cursor: default; border-left-color: var(--green-shade); }
+
+  .ghost {
+    position: fixed; z-index: 1000; pointer-events: none; width: 300px;
+    box-shadow: 0 6px 18px rgba(0, 56, 101, 0.25); cursor: grabbing;
+  }
+
+  /* Situations */
+  .situations { display: flex; flex-direction: column; gap: 12px; }
+  .situation { background: var(--white); border: 1px solid var(--blue-border); border-top: 4px solid var(--blue); padding: 16px 18px; }
+  .situation.correct { border-top-color: var(--green-shade); }
+  .situation.incorrect { border-top-color: var(--orange); }
+  .sit-label { font-size: 13px; font-weight: bold; letter-spacing: 2px; text-transform: uppercase; color: var(--blue); margin: 0 0 4px; }
+  .sit-text { margin: 0 0 12px; }
+
+  .slot {
+    display: block; width: 100%; min-height: 54px; font: inherit; font-size: 15px; text-align: left;
+    background: var(--gray-tint); color: var(--gray); border: 2px dashed var(--blue-border);
+    padding: 8px 10px; cursor: pointer;
+  }
+  .slot.filled { padding: 0; border-style: solid; border-color: transparent; background: transparent; cursor: default; }
+  .slot.filled .card { cursor: grab; }
+  .slot.ready { border-color: var(--blue); background: var(--blue-tint); }
+  .slot.drop-hover { border-color: var(--blue); background: var(--blue-tint); }
+  .slot-hint { display: block; padding: 6px 4px; }
+
+  .feedback { margin: 12px 0 0; padding: 12px 14px; font-size: 15px; line-height: 1.6; }
+  .feedback.ok { background: var(--green-tint); border-left: 6px solid var(--green); }
+  .feedback.no { background: var(--gray-tint); border-left: 6px solid var(--orange); }
+  .verdict { font-weight: bold; display: block; margin-bottom: 2px; }
+  .feedback.ok .verdict { color: var(--green-shade); }
+  .feedback.no .verdict { color: var(--orange); }
+
+  /* Controls */
+  .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 22px 0 0; }
+  .btn {
+    font: inherit; font-size: 15px; font-weight: bold; padding: 10px 24px; border-radius: 4px; cursor: pointer;
+    background: var(--blue); color: var(--white); border: 1px solid var(--blue);
+  }
+  .btn.secondary { background: var(--white); color: var(--blue); }
+  .btn[disabled] { background: var(--light-gray); border-color: var(--light-gray); color: var(--gray); cursor: not-allowed; }
+  .score { font-weight: bold; color: var(--blue); margin: 0; }
+
+  .done { margin: 22px 0 0; background: var(--green-tint); border-left: 6px solid var(--green); padding: 18px 22px; }
+  .done p { margin: 0; color: var(--blue); font-size: 17px; }
+
+  .credit { margin: 28px 0 0; padding: 12px 16px; background: var(--gray-tint); border-top: 1px solid var(--blue-border); font-size: 14px; line-height: 1.6; }
+  .credit a { color: var(--blue); }
+  .privacy { font-size: 14px; margin: 8px 0 0; }
+
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="eyebrow">Try It</p>
+  <h1>Match the Mathematical Practice</h1>
+  <p class="intro">Each situation below shows a student using one of the eight Mathematical Practices. Match each practice to the situation that shows it best.</p>
+  <p class="howto"><strong style="color: var(--blue);">How to play:</strong> Drag a practice onto a situation. Or select a practice, then select a situation. To move a practice back, drag it to the list, or select it and choose Return to the list. When every situation has a practice, choose Check my answers.</p>
+
+  <div class="layout">
+    <section class="bank-panel" aria-labelledby="bank-heading">
+      <h2 id="bank-heading">The Eight Practices</h2>
+      <button type="button" class="btn secondary return-btn" id="returnBtn" hidden></button>
+      <div class="bank" id="bank" role="group" aria-label="Practices not yet placed"></div>
+    </section>
+
+    <section aria-labelledby="sit-heading">
+      <h2 id="sit-heading">Situations</h2>
+      <div class="situations" id="situations"></div>
+    </section>
+  </div>
+
+  <div class="controls">
+    <button type="button" class="btn" id="check" disabled>Check my answers</button>
+    <button type="button" class="btn secondary" id="reveal" hidden>Show all answers</button>
+    <button type="button" class="btn secondary" id="reset">Start over</button>
+    <p class="score" id="score" aria-live="polite"></p>
+  </div>
+
+  <div class="done" id="done" hidden>
+    <p>All eight practices are matched. Look back at the explanations: which practice do you see most often in classrooms, and which do you see least?</p>
+  </div>
+
+  <div class="credit">
+    Explanations draw on Robert Kaplinsky&rsquo;s <a href="https://robertkaplinsky.com/tag/make-ccss-math-practices-readable/" target="_blank" rel="noopener"><em>Making the CCSS Math Practices Readable</em></a> series. Practice names are from the Standards for Mathematical Practice in the 2022 Minnesota Academic Standards in Mathematics.
+    <p class="privacy">This activity is private. Nothing you do here is saved, submitted, or visible to anyone else.</p>
+  </div>
+
+  <p class="sr-only" id="announce" aria-live="assertive"></p>
+</main>
+
+<script>
+(function () {
+  var PRACTICES = [
+    { id: 'mp1', num: 'MP1', title: 'Make sense of problems and persevere in solving them' },
+    { id: 'mp2', num: 'MP2', title: 'Reason abstractly and quantitatively' },
+    { id: 'mp3', num: 'MP3', title: 'Construct viable arguments and critique the reasoning of others' },
+    { id: 'mp4', num: 'MP4', title: 'Model with mathematics' },
+    { id: 'mp5', num: 'MP5', title: 'Use appropriate tools strategically' },
+    { id: 'mp6', num: 'MP6', title: 'Attend to precision' },
+    { id: 'mp7', num: 'MP7', title: 'Look for and make use of structure' },
+    { id: 'mp8', num: 'MP8', title: 'Look for and express regularity in repeated reasoning' }
+  ];
+
+  // Situations appear in this mixed order, so the answers are not simply MP1 to MP8.
+  var SITUATIONS = [
+    { answer: 'mp5', text: 'After using a calculator to get an answer, a student determines it isn’t reasonable based on estimating the expected total.',
+      why: 'Tools include calculators and manipulatives, and also strategies like estimation. This student uses an estimate to check the calculator’s answer and catches an error the calculator alone would have missed.' },
+    { answer: 'mp2', text: 'A student writes a story problem to represent and provide context for a number sentence.',
+      why: 'This practice means moving back and forth between numbers and the situations they describe. Writing a story adds context to the symbols, which shows the student knows what each number and operation stands for.' },
+    { answer: 'mp7', text: 'A student breaks a multiplication fact into easier parts, such as showing 7 × 6 as 7 × 3 + 7 × 3.',
+      why: 'This practice means seeing how a problem is built and using that structure to turn a hard problem into easier ones. Splitting 7 × 6 uses the structure of multiplication to work from facts the student already knows.' },
+    { answer: 'mp1', text: 'A student rereads a tricky word problem, sketches the situation, and tries a simpler version before solving the full task.',
+      why: 'This practice is about starting with a plan and adjusting it when it isn’t working. Rereading, sketching, and trying a simpler version are ways to make sense of the task before pushing through to the full solution.' },
+    { answer: 'mp8', text: 'After adding 4 + 4 + 4 + 4 + 4 on several problems, a student notices she keeps repeating the same addition and switches to multiplying instead.',
+      why: 'This practice means noticing when the same calculation keeps happening and turning it into a shortcut or general rule. Recognizing repeated addition and replacing it with multiplication is exactly that.' },
+    { answer: 'mp4', text: 'A student wants to know how many weeks it will take to save for a $60 game, builds a table of weekly savings, and revises it after remembering her birthday money.',
+      why: 'Modeling starts with a question about the real world. The student gathers the information that matters, builds a representation to answer the question, and revises it when something changes.' },
+    { answer: 'mp6', text: 'While explaining her answer, a student corrects “the answer is 24” to “the area is 24 square feet” and labels each side of her diagram.',
+      why: 'This practice is about communicating clearly, with accurate mathematical language, units, and labels. Naming the quantity and its unit makes her answer precise, not just correct.' },
+    { answer: 'mp3', text: 'Two students compare strategies and ask each other questions like “How do you know that works?”',
+      why: 'This practice asks students to justify their thinking so it convinces someone else, and to question reasoning that differs from their own. “How do you know that works?” pushes both students to do that.' }
+  ];
+
+  var placement, locked, selected, checkedOnce;
+  var bankEl = document.getElementById('bank');
+  var sitEl = document.getElementById('situations');
+  var checkBtn = document.getElementById('check');
+  var revealBtn = document.getElementById('reveal');
+  var resetBtn = document.getElementById('reset');
+  var scoreEl = document.getElementById('score');
+  var doneEl = document.getElementById('done');
+  var announceEl = document.getElementById('announce');
+  var returnBtn = document.getElementById('returnBtn');
+  returnBtn.addEventListener('click', function () { if (selected) unplace(selected); });
+
+  function practice(id) { for (var i = 0; i < PRACTICES.length; i++) if (PRACTICES[i].id === id) return PRACTICES[i]; }
+  function announce(msg) { announceEl.textContent = ''; setTimeout(function () { announceEl.textContent = msg; }, 30); }
+  function slotOf(mpId) { for (var i = 0; i < SITUATIONS.length; i++) if (placement[i] === mpId) return i; return -1; }
+
+  function reset() {
+    placement = SITUATIONS.map(function () { return null; });
+    locked = SITUATIONS.map(function () { return false; });
+    feedbackState = SITUATIONS.map(function () { return null; });
+    selected = null; checkedOnce = false;
+    scoreEl.textContent = ''; doneEl.hidden = true; revealBtn.hidden = true;
+    render();
+  }
+  var feedbackState;
+
+  function makeCard(p, isLocked) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'card' + (isLocked ? ' locked' : '');
+    b.dataset.mp = p.id;
+    b.innerHTML = '<strong>' + p.num + ':</strong> ' + p.title;
+    if (isLocked) {
+      b.setAttribute('aria-disabled', 'true');
+      b.setAttribute('aria-label', p.num + ': ' + p.title + '. Correct and locked.');
+    } else {
+      b.setAttribute('aria-pressed', selected === p.id ? 'true' : 'false');
+      b.addEventListener('click', function (e) {
+        // Ignore the click a browser fires at the end of a drag; keyboard clicks (detail 0) always count.
+        if (e.detail > 0 && lastDragMp === p.id && Date.now() - lastDragEnd < 400) return;
+        e.stopPropagation();
+        selected = (selected === p.id) ? null : p.id;
+        render(p.id);
+        if (selected) announce(p.num + ' selected. Now choose a situation, or the practice list to return it.');
+      });
+      b.addEventListener('pointerdown', startDrag);
+    }
+    return b;
+  }
+
+  function render(focusMp) {
+    // Bank
+    bankEl.innerHTML = '';
+    var unplaced = PRACTICES.filter(function (p) { return slotOf(p.id) === -1; });
+    unplaced.forEach(function (p) { bankEl.appendChild(makeCard(p, false)); });
+    if (!unplaced.length) {
+      var e = document.createElement('p'); e.className = 'bank-empty';
+      e.textContent = 'All practices are placed.'; bankEl.appendChild(e);
+    }
+    // Situations
+    sitEl.innerHTML = '';
+    SITUATIONS.forEach(function (s, i) {
+      var box = document.createElement('div');
+      var fb = feedbackState[i];
+      box.className = 'situation' + (fb === 'ok' ? ' correct' : fb === 'no' ? ' incorrect' : '');
+      var lab = document.createElement('p'); lab.className = 'sit-label'; lab.textContent = 'Situation ' + String.fromCharCode(65 + i);
+      var txt = document.createElement('p'); txt.className = 'sit-text'; txt.textContent = s.text;
+      box.appendChild(lab); box.appendChild(txt);
+
+      var slot = document.createElement(placement[i] ? 'div' : 'button');
+      slot.className = 'slot' + (placement[i] ? ' filled' : '') + (selected && !placement[i] ? ' ready' : '');
+      slot.dataset.slot = i;
+      if (placement[i]) {
+        slot.appendChild(makeCard(practice(placement[i]), locked[i]));
+      } else {
+        slot.type = 'button';
+        slot.setAttribute('aria-label', 'Situation ' + String.fromCharCode(65 + i) + ' drop zone, empty' + (selected ? '. Place ' + practice(selected).num + ' here.' : '. Select a practice first.'));
+        var hint = document.createElement('span'); hint.className = 'slot-hint';
+        hint.textContent = selected ? 'Place ' + practice(selected).num + ' here' : 'Drop a practice here';
+        slot.appendChild(hint);
+        slot.addEventListener('click', function () {
+          if (!selected) { announce('Select a practice first.'); return; }
+          place(selected, i);
+        });
+      }
+      box.appendChild(slot);
+
+      if (fb) {
+        var f = document.createElement('div');
+        f.className = 'feedback ' + fb;
+        if (fb === 'ok') {
+          f.innerHTML = '<span class="verdict">Correct.</span>' + s.why;
+        } else {
+          f.innerHTML = '<span class="verdict">Not quite.</span>That practice is back in the list. Try a different one.';
+        }
+        box.appendChild(f);
+      }
+      sitEl.appendChild(box);
+    });
+
+    if (selected && slotOf(selected) !== -1) {
+      returnBtn.hidden = false;
+      returnBtn.textContent = 'Return ' + practice(selected).num + ' to the list';
+    } else { returnBtn.hidden = true; }
+
+    var allPlaced = placement.every(function (p) { return p; });
+    var anyOpen = locked.some(function (l) { return !l; });
+    checkBtn.disabled = !allPlaced || !anyOpen;
+
+    if (focusMp) {
+      var again = document.querySelector('.card[data-mp="' + focusMp + '"]');
+      if (again) again.focus();
+    }
+  }
+
+  function place(mpId, slotIdx) {
+    if (locked[slotIdx]) return;
+    var from = slotOf(mpId);
+    var occupant = placement[slotIdx];
+    if (from !== -1) placement[from] = null;
+    if (occupant && from !== -1) placement[from] = occupant; // swap between situations
+    placement[slotIdx] = mpId;
+    feedbackState[slotIdx] = null;
+    if (from !== -1) feedbackState[from] = null;
+    selected = null;
+    render(mpId);
+    announce(practice(mpId).num + ' placed on situation ' + String.fromCharCode(65 + slotIdx) + '.');
+  }
+
+  function unplace(mpId) {
+    var from = slotOf(mpId);
+    if (from !== -1 && !locked[from]) { placement[from] = null; feedbackState[from] = null; }
+    selected = null;
+    render(mpId);
+    announce(practice(mpId).num + ' returned to the practice list.');
+  }
+
+  bankEl.addEventListener('click', function () { if (selected && slotOf(selected) !== -1) unplace(selected); });
+
+  // Drag with pointer events: works for mouse, pen, and touch.
+  var drag = null, lastDragEnd = 0, lastDragMp = null;
+  function startDrag(e) {
+    if (e.button !== undefined && e.button !== 0) return;
+    var card = e.currentTarget;
+    drag = { mp: card.dataset.mp, card: card, x: e.clientX, y: e.clientY, ghost: null, id: e.pointerId };
+    document.addEventListener('pointermove', moveDrag);
+    document.addEventListener('pointerup', endDrag);
+    document.addEventListener('pointercancel', cancelDrag);
+  }
+  function targetAt(x, y) {
+    var el = document.elementFromPoint(x, y);
+    while (el && el !== document.body) {
+      if (el.classList && el.classList.contains('slot')) return { slot: +el.dataset.slot, el: el };
+      if (el === bankEl) return { bank: true, el: el };
+      el = el.parentNode;
+    }
+    return null;
+  }
+  var hoverEl = null;
+  function setHover(el) {
+    if (hoverEl === el) return;
+    if (hoverEl) hoverEl.classList.remove('drop-hover');
+    hoverEl = el; if (hoverEl) hoverEl.classList.add('drop-hover');
+  }
+  function moveDrag(e) {
+    if (!drag) return;
+    if (!drag.ghost) {
+      if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) < 6) return;
+      var g = drag.card.cloneNode(true);
+      g.classList.add('ghost'); g.removeAttribute('id'); g.setAttribute('aria-hidden', 'true');
+      g.style.width = Math.min(drag.card.offsetWidth, 320) + 'px';
+      document.body.appendChild(g);
+      drag.ghost = g; drag.card.classList.add('dragging-source');
+    }
+    e.preventDefault();
+    drag.lastY = e.clientY; drag.lastX = e.clientX;
+    if (!drag.timer) drag.timer = setInterval(autoScroll, 30);
+    drag.ghost.style.left = (e.clientX - 20) + 'px';
+    drag.ghost.style.top = (e.clientY - 20) + 'px';
+    var t = targetAt(e.clientX, e.clientY);
+    setHover(t && !(t.slot !== undefined && locked[t.slot]) ? t.el : null);
+  }
+  // Scroll the page while dragging near the top or bottom edge.
+  function autoScroll() {
+    if (!drag) return;
+    var edge = 70, h = window.innerHeight, y = drag.lastY, dy = 0;
+    if (y > h - edge) dy = Math.ceil((y - (h - edge)) / 4) + 4;
+    else if (y < edge) dy = -(Math.ceil((edge - y) / 4) + 4);
+    if (dy) {
+      window.scrollBy(0, dy);
+      var t = targetAt(drag.lastX, drag.lastY);
+      setHover(t && !(t.slot !== undefined && locked[t.slot]) ? t.el : null);
+    }
+  }
+  function cleanup() {
+    if (drag && drag.timer) clearInterval(drag.timer);
+    document.removeEventListener('pointermove', moveDrag);
+    document.removeEventListener('pointerup', endDrag);
+    document.removeEventListener('pointercancel', cancelDrag);
+    setHover(null);
+    if (drag && drag.ghost) { drag.ghost.remove(); drag.card.classList.remove('dragging-source'); }
+  }
+  function endDrag(e) {
+    if (!drag) return;
+    var wasDrag = !!drag.ghost, mp = drag.mp;
+    var t = wasDrag ? targetAt(e.clientX, e.clientY) : null;
+    cleanup(); drag = null;
+    if (!wasDrag) return; // a plain click: handled by the click listener
+    lastDragEnd = Date.now(); lastDragMp = mp;
+    if (t && t.slot !== undefined) place(mp, t.slot);
+    else if (t && t.bank) unplace(mp);
+  }
+  function cancelDrag() { cleanup(); drag = null; }
+
+  checkBtn.addEventListener('click', function () {
+    var right = 0;
+    SITUATIONS.forEach(function (s, i) {
+      if (locked[i]) { right++; return; }
+      if (placement[i] === s.answer) { locked[i] = true; feedbackState[i] = 'ok'; right++; }
+      else { feedbackState[i] = 'no'; placement[i] = null; }
+    });
+    checkedOnce = true; selected = null;
+    render();
+    scoreEl.textContent = right + ' of 8 correct';
+    if (right === 8) { doneEl.hidden = false; revealBtn.hidden = true; announce('All 8 correct.'); }
+    else { revealBtn.hidden = false; announce(right + ' of 8 correct. Incorrect practices are back in the list.'); }
+  });
+
+  revealBtn.addEventListener('click', function () {
+    SITUATIONS.forEach(function (s, i) { placement[i] = s.answer; locked[i] = true; feedbackState[i] = 'ok'; });
+    selected = null; render();
+    scoreEl.textContent = 'All answers shown';
+    revealBtn.hidden = true; doneEl.hidden = false;
+    announce('All answers shown with explanations.');
+  });
+
+  resetBtn.addEventListener('click', function () { reset(); announce('Activity cleared.'); });
+
+  reset();
+})();
+</script>
+</body>
+</html>
